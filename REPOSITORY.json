@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "full_name": "taylorfrey529-ai/reaper-debian-repo",
+    "repository_id": "1362017734",
+    "visibility": "private",
+    "default_branch": "main",
+    "role": "private_debian_package_distribution_authority"
+  },
+  "consumer": {
+    "repository": "taylorfrey529-ai/reaper-golden-master",
+    "branch": "full-os-mutable-layer",
+    "policy": "MUTABILITY.json"
+  },
+  "compatibility": {
+    "os": "Debian GNU/Linux",
+    "release": "13",
+    "codename": "trixie",
+    "architectures": ["amd64"],
+    "suites": ["trixie"],
+    "components": ["main"]
+  },
+  "distribution": {
+    "transport": "authenticated_snapshot_sync",
+    "apt_consumption": "local_file_repository",
+    "local_root": "/mnt/data/reaper-apt-repository",
+    "local_uri": "file:/mnt/data/reaper-apt-repository",
+    "github_credentials_in_apt_configuration_allowed": false,
+    "direct_network_apt_authentication_allowed": false
+  },
+  "signing": {
+    "required": true,
+    "status": "pending-admission",
+    "key_fingerprint": null,
+    "public_key_path": "keys/reaper-debian-repo.gpg",
+    "secret_key_material_allowed_in_repository": false,
+    "signed_by_scope_required": true
+  },
+  "snapshots": {
+    "immutable_after_admission": true,
+    "sha256_manifest_required": true,
+    "release_required": true,
+    "inrelease_required": true,
+    "release_gpg_required": true,
+    "packages_index_required": true,
+    "package_hashes_required": true
+  },
+  "security": {
+    "unsigned_packages_allowed": false,
+    "unsigned_release_metadata_allowed": false,
+    "trust_root_changes_require_consumer_candidate": true,
+    "package_source_provenance_required": true,
+    "silent_snapshot_replacement_allowed": false,
+    "github_token_storage_in_repository_allowed": false
+  },
+  "status": "bootstrap",
+  "pending_gate": "signing-key-admission-and-first-signed-snapshot"
+}
