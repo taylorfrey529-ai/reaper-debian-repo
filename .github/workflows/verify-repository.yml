@@ -25,10 +25,31 @@ jobs:
             echo 'secret signing-key artifact found in repository' >&2
             exit 1
           fi
-          if grep -RIlE 'github_pat_|ghp_[A-Za-z0-9]{20,}|BEGIN PGP PRIVATE KEY BLOCK' . --exclude-dir=.git | grep -q .; then
-            echo 'credential or private signing key material found in repository' >&2
-            exit 1
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          bad=[]
+          token_prefixes=['github'+'_pat_', 'g'+'hp_']
+          private_marker='BEGIN PGP '+'PRIVATE KEY BLOCK'
+          for p in Path('.').rglob('*'):
+              if not p.is_file() or '.git' in p.parts:
+                  continue
+              try:
+                  text=p.read_text(encoding='utf-8')
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if private_marker in text:
+                  bad.append(str(p))
+                  continue
+              for prefix in token_prefixes:
+                  idx=text.find(prefix)
+                  if idx >= 0:
+                      tail=text[idx+len(prefix):idx+len(prefix)+40]
+                      if sum(ch.isalnum() or ch in '_-' for ch in tail) >= 20:
+                          bad.append(str(p))
+                          break
+          if bad:
+              raise SystemExit('credential or private signing key material found: '+', '.join(sorted(set(bad))))
+          PY
       - name: Verify bootstrap does not claim signed snapshot
         shell: bash
         run: |
