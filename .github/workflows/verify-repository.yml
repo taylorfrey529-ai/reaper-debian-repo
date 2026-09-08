@@ -1,0 +1,45 @@
+name: Verify private Debian repository authority
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify repository authority contract
+        run: python3 scripts/verify-repository.py
+      - name: Compile verifier
+        run: python3 -m py_compile scripts/verify-repository.py
+      - name: Reject committed signing secrets and credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find . -type f \( -name '*.key' -o -name '*.sec' -o -name 'secring.gpg' -o -name 'private-keys-v1.d' \) -print | grep -q .; then
+            echo 'secret signing-key artifact found in repository' >&2
+            exit 1
+          fi
+          if grep -RIlE 'github_pat_|ghp_[A-Za-z0-9]{20,}|BEGIN PGP PRIVATE KEY BLOCK' . --exclude-dir=.git | grep -q .; then
+            echo 'credential or private signing key material found in repository' >&2
+            exit 1
+          fi
+      - name: Verify bootstrap does not claim signed snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('REPOSITORY.json').read_text())
+          if d['status'] == 'bootstrap':
+              forbidden=[Path('dists/trixie/InRelease'),Path('dists/trixie/Release.gpg')]
+              bad=[str(p) for p in forbidden if p.exists()]
+              if bad:
+                  raise SystemExit('bootstrap may not contain claimed signed metadata: '+', '.join(bad))
+          PY
