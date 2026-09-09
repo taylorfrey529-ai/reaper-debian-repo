@@ -1,0 +1,57 @@
+name: Transport verified reaperctl build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/transport-reaperctl.yml
+
+permissions:
+  contents: write
+
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover immutable build bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin build/reaperctl-0.2.0-1:refs/remotes/origin/build/reaperctl-0.2.0-1
+          mkdir -p /tmp/reaperctl-transport
+          git show origin/build/reaperctl-0.2.0-1:build-output/reaperctl/0.2.0-1/reaperctl_0.2.0-1_all.deb > /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb
+          test "$(sha256sum /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb | awk '{print $1}')" = 5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9
+          test "$(wc -c < /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb)" = 30414
+      - name: Encode exact bytes as bounded text chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/reaperctl-transport/chunks
+          base64 -w 0 /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb > /tmp/reaperctl-transport/reaperctl.b64
+          split -b 6000 -d -a 2 /tmp/reaperctl-transport/reaperctl.b64 /tmp/reaperctl-transport/chunks/part-
+          cat /tmp/reaperctl-transport/chunks/part-* | base64 -d > /tmp/reaperctl-transport/reconstructed.deb
+          test "$(sha256sum /tmp/reaperctl-transport/reconstructed.deb | awk '{print $1}')" = 5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9
+          printf '%s\n' 'sha256=5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9' > /tmp/reaperctl-transport/TRANSPORT.txt
+          printf '%s\n' 'bytes=30414' >> /tmp/reaperctl-transport/TRANSPORT.txt
+          printf 'parts=%s\n' "$(find /tmp/reaperctl-transport/chunks -type f | wc -l)" >> /tmp/reaperctl-transport/TRANSPORT.txt
+      - name: Publish immutable private transport branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=transport/reaperctl-0.2.0-1
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
+            echo "transport branch already exists; refusing replacement: $branch" >&2
+            exit 7
+          fi
+          git config user.name reaper-debian-builder
+          git config user.email reaper-debian-builder@local.invalid
+          git switch -c "$branch"
+          mkdir -p transport/reaperctl/0.2.0-1/chunks
+          cp /tmp/reaperctl-transport/TRANSPORT.txt transport/reaperctl/0.2.0-1/
+          cp /tmp/reaperctl-transport/chunks/part-* transport/reaperctl/0.2.0-1/chunks/
+          git add transport/reaperctl/0.2.0-1
+          git commit -m 'Publish verified reaperctl binary transport chunks'
+          git push origin "HEAD:refs/heads/$branch"
