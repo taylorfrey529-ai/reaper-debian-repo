@@ -1,0 +1,29 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: REAPER Debian Repository
+Label: REAPER Debian Repository
+Suite: trixie
+Codename: trixie
+Version: 13
+Date: Wed, 09 Sep 2026 00:05:17 UTC
+Architectures: amd64 all
+Components: main
+Description: Private signed packages for the REAPER 7.79 production workspace
+SHA256:
+ 0c733f18284a598b591ee941193371a62b3fedbf741ff7a06f62908d728d969f              594 main/binary-amd64/Packages
+ 71ac28cc51e95dfc8bf15fadfb0c027fcf9c7ac94d181b2db680f6fe875064db              408 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCAAdFiEE6uVn60N8AH9GpYvcp2NW/5hbPzsFAmqgovkACgkQp2NW/5hb
+Pzsolwv+NJcHvJK6QXi7eaCd7kRDCJVcwhvyzsgmclxoj0ZJwCiRCjjHLtMjZpNI
+oAt1OZ6QqgUmQpQfNsplEhzfR+YAabE2vBJtx2LvCUdPWKkLZCGrxOaNhws0481A
+Nf7agc601Vkf/5Cd5FcVrS8HI8rJUnjO4s7nrsr9uMImdFNNUj4edc6bxCXjD97F
+aCvPlOs7vCcrdx6OSfu7+ohXY9W75AoaKV6MMuXhiSD0pkB3NIeXixaymkk3Q8UT
+RoZ81ZAwsDJ8IUx7ksJo2SmrCUPW8Tc2cIJHtAExy19OYywp3THIkoe3vJ5RBJc5
+VnTHvzMuXZGxRVupJoYGzY0EaomalOjZa7EycHEcC73QKcRaiYj0Wf1tqhtjOfn9
+VTxQ5EpVYlb0yzSs19+EaZd4sStRGTwChkIHqb6Zeo6r6ordvpdU79FNpTjnFGYP
+gdWjaU6UxWMhrc7i0SMHt7QJHGg9/WW9iTWcxdDeadB2h0ldjo+dg1azciAy/y67
+rJ9g0CbB
+=XLWG
+-----END PGP SIGNATURE-----
