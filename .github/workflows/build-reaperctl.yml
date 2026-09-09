@@ -8,7 +8,7 @@ on:
       - .github/workflows/build-reaperctl.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -79,8 +79,7 @@ jobs:
           EOF
           chmod 0755 "$pkg/usr/bin/reaperctl"
           find "$pkg" -type d -exec chmod 0755 {} +
-          find "$pkg" -type f ! -path '*/DEBIAN/control' ! -path '*/usr/lib/reaperctl/BASELINE.json' -exec touch -d '@0' {} +
-          touch -d '@0' "$pkg/DEBIAN/control" "$pkg/usr/lib/reaperctl/BASELINE.json"
+          find "$pkg" -type f -exec touch -d '@0' {} +
           dpkg-deb --root-owner-group --build "$pkg" "out/reaperctl_0.2.0-1_all.deb"
       - name: Verify package metadata and source closure
         shell: bash
@@ -122,7 +121,7 @@ jobs:
           for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
             "$cli" "$cmd" --help >/dev/null
           done
-      - name: Write artifact manifest
+      - name: Write build evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -133,10 +132,24 @@ jobs:
           printf '%s\n' 'package=reaperctl' >> BUILD-EVIDENCE.txt
           printf '%s\n' 'version=0.2.0-1' >> BUILD-EVIDENCE.txt
           printf '%s\n' 'architecture=all' >> BUILD-EVIDENCE.txt
+          cat SHA256SUMS
           sha256sum SHA256SUMS BUILD-EVIDENCE.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: reaperctl-0.2.0-1-all
-          path: out/
-          if-no-files-found: error
-          retention-days: 90
+      - name: Publish verified bytes to immutable private build branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=build/reaperctl-0.2.0-1
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
+            echo "build branch already exists; refusing replacement: $branch" >&2
+            exit 7
+          fi
+          git config user.name reaper-debian-builder
+          git config user.email reaper-debian-builder@local.invalid
+          git switch -c "$branch"
+          mkdir -p build-output/reaperctl/0.2.0-1
+          cp out/reaperctl_0.2.0-1_all.deb out/SHA256SUMS out/BUILD-EVIDENCE.txt build-output/reaperctl/0.2.0-1/
+          git add build-output/reaperctl/0.2.0-1
+          git commit -m 'Publish verified reaperctl 0.2.0-1 build bytes'
+          git push origin "HEAD:refs/heads/$branch"
+          echo "published_branch=$branch"
+          echo "published_commit=$(git rev-parse HEAD)"
