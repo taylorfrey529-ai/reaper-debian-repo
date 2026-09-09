@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "package": "reaperctl",
-  "version": "0.2.0-1",
+  "version": "0.2.0-2",
   "architecture": "all",
   "source_repository": "taylorfrey529-ai/reaper-golden-master",
   "source_commit": "0e657d7f76665a1ea9b61f7426f8c82986d83c43",
@@ -22,7 +22,16 @@
   ],
   "install_root": "/usr/lib/reaperctl",
   "command_path": "/usr/bin/reaperctl",
-  "snapshot_target": "2026-09-09.2",
+  "wrapper_environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "rollback_requirement": "command execution must not create unowned files under /usr/lib/reaperctl",
+  "supersedes_rejected_package": {
+    "version": "0.2.0-1",
+    "snapshot": "2026-09-09.2",
+    "reason": "runtime Python bytecode cache files survived apt purge and caused the exact rollback gate to fail"
+  },
+  "snapshot_target": "2026-09-09.3",
   "security": {
     "network_listener_added": false,
     "service_added": false,
