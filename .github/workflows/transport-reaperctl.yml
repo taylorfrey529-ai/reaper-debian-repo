@@ -20,29 +20,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin build/reaperctl-0.2.0-1:refs/remotes/origin/build/reaperctl-0.2.0-1
+          version=0.2.0-2
+          hash=e7ed0e8741dfed9f06198e8f12540cbfa7bba584b8f328facb5fad9de598eae9
+          git fetch origin "build/reaperctl-$version:refs/remotes/origin/build/reaperctl-$version"
           rm -rf /tmp/reaperctl-transport
           mkdir -p /tmp/reaperctl-transport
-          git show origin/build/reaperctl-0.2.0-1:build-output/reaperctl/0.2.0-1/reaperctl_0.2.0-1_all.deb > /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb
-          test "$(sha256sum /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb | awk '{print $1}')" = 5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9
-          test "$(wc -c < /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb)" = 30414
+          git show "origin/build/reaperctl-$version:build-output/reaperctl/$version/reaperctl_${version}_all.deb" > "/tmp/reaperctl-transport/reaperctl_${version}_all.deb"
+          test "$(sha256sum "/tmp/reaperctl-transport/reaperctl_${version}_all.deb" | awk '{print $1}')" = "$hash"
+          test "$(wc -c < "/tmp/reaperctl-transport/reaperctl_${version}_all.deb")" = 30444
       - name: Encode exact bytes as connector-sized text chunks
         shell: bash
         run: |
           set -euo pipefail
+          version=0.2.0-2
+          hash=e7ed0e8741dfed9f06198e8f12540cbfa7bba584b8f328facb5fad9de598eae9
           mkdir -p /tmp/reaperctl-transport/chunks
-          base64 -w 0 /tmp/reaperctl-transport/reaperctl_0.2.0-1_all.deb > /tmp/reaperctl-transport/reaperctl.b64
+          base64 -w 0 "/tmp/reaperctl-transport/reaperctl_${version}_all.deb" > /tmp/reaperctl-transport/reaperctl.b64
           split -b 3000 -d -a 2 /tmp/reaperctl-transport/reaperctl.b64 /tmp/reaperctl-transport/chunks/part-
           cat /tmp/reaperctl-transport/chunks/part-* | base64 -d > /tmp/reaperctl-transport/reconstructed.deb
-          test "$(sha256sum /tmp/reaperctl-transport/reconstructed.deb | awk '{print $1}')" = 5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9
-          printf '%s\n' 'sha256=5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9' > /tmp/reaperctl-transport/TRANSPORT.txt
-          printf '%s\n' 'bytes=30414' >> /tmp/reaperctl-transport/TRANSPORT.txt
+          test "$(sha256sum /tmp/reaperctl-transport/reconstructed.deb | awk '{print $1}')" = "$hash"
+          printf 'sha256=%s\n' "$hash" > /tmp/reaperctl-transport/TRANSPORT.txt
+          printf '%s\n' 'bytes=30444' >> /tmp/reaperctl-transport/TRANSPORT.txt
           printf 'parts=%s\n' "$(find /tmp/reaperctl-transport/chunks -type f | wc -l)" >> /tmp/reaperctl-transport/TRANSPORT.txt
       - name: Publish immutable private transport branch
         shell: bash
         run: |
           set -euo pipefail
-          branch=transport/reaperctl-0.2.0-1-v2
+          version=0.2.0-2
+          branch="transport/reaperctl-${version}-v1"
           if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
             echo "transport branch already exists; refusing replacement: $branch" >&2
             exit 7
@@ -50,9 +55,9 @@ jobs:
           git config user.name reaper-debian-builder
           git config user.email reaper-debian-builder@local.invalid
           git switch -c "$branch"
-          mkdir -p transport/reaperctl/0.2.0-1-v2/chunks
-          cp /tmp/reaperctl-transport/TRANSPORT.txt transport/reaperctl/0.2.0-1-v2/
-          cp /tmp/reaperctl-transport/chunks/part-* transport/reaperctl/0.2.0-1-v2/chunks/
-          git add transport/reaperctl/0.2.0-1-v2
-          git commit -m 'Publish connector-sized reaperctl transport chunks'
+          mkdir -p "transport/reaperctl/${version}-v1/chunks"
+          cp /tmp/reaperctl-transport/TRANSPORT.txt "transport/reaperctl/${version}-v1/"
+          cp /tmp/reaperctl-transport/chunks/part-* "transport/reaperctl/${version}-v1/chunks/"
+          git add "transport/reaperctl/${version}-v1"
+          git commit -m 'Publish verified reaperctl 0.2.0-2 transport chunks'
           git push origin "HEAD:refs/heads/$branch"
