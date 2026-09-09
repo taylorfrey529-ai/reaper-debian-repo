@@ -1,0 +1,12 @@
+Origin: REAPER Debian Repository
+Label: REAPER Debian Repository
+Suite: trixie
+Codename: trixie
+Version: 13
+Date: Wed, 09 Sep 2026 00:05:17 UTC
+Architectures: amd64 all
+Components: main
+Description: Private signed packages for the REAPER 7.79 production workspace
+SHA256:
+ 0c733f18284a598b591ee941193371a62b3fedbf741ff7a06f62908d728d969f              594 main/binary-amd64/Packages
+ 71ac28cc51e95dfc8bf15fadfb0c027fcf9c7ac94d181b2db680f6fe875064db              408 main/binary-amd64/Packages.gz
