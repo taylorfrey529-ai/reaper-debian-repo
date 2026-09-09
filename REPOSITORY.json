@@ -30,9 +30,10 @@
   },
   "signing": {
     "required": true,
-    "status": "pending-admission",
-    "key_fingerprint": null,
+    "status": "active",
+    "key_fingerprint": "EAE567EB437C007F46A58BDCA76356FF985B3F3B",
     "public_key_path": "keys/reaper-debian-repo.gpg",
+    "public_key_sha256": "7dc135b64febe59163cd293718cb02e2a2b3ad9ffe7ec01ecf9d9c93ec10e077",
     "secret_key_material_allowed_in_repository": false,
     "signed_by_scope_required": true
   },
@@ -43,7 +44,9 @@
     "inrelease_required": true,
     "release_gpg_required": true,
     "packages_index_required": true,
-    "package_hashes_required": true
+    "package_hashes_required": true,
+    "current_snapshot_id": "2026-09-09.1",
+    "current_snapshot_manifest_sha256": "51be57e06807e179f13da827fd0ca91041d384960866f6180682ff51faf19d56"
   },
   "security": {
     "unsigned_packages_allowed": false,
@@ -53,6 +56,6 @@
     "silent_snapshot_replacement_allowed": false,
     "github_token_storage_in_repository_allowed": false
   },
-  "status": "bootstrap",
-  "pending_gate": "signing-key-admission-and-first-signed-snapshot"
+  "status": "snapshot-admitted",
+  "pending_gate": "consumer-trust-root-candidate-approval-and-live-install"
 }
