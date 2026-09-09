@@ -1,0 +1,9 @@
+43f8e31c8ea2d99d38ffb70c0d82a115c70c38ce671fcfe882634f2c7e3880cc  ./SNAPSHOT.json
+2794de8367adeebdce3a4633c8043bbfdf2ced1307dfbd7bc4460ac4035ed2f1  ./dists/trixie/InRelease
+9429d2c029281eff2b1476622cb2dbcbe557d678f5840f808322b7de5428087f  ./dists/trixie/Release
+17dced85307556992f2c078c13109f3a5626b943f4fbf997e6a32b27a11ef1d7  ./dists/trixie/Release.gpg
+0c733f18284a598b591ee941193371a62b3fedbf741ff7a06f62908d728d969f  ./dists/trixie/main/binary-amd64/Packages
+71ac28cc51e95dfc8bf15fadfb0c027fcf9c7ac94d181b2db680f6fe875064db  ./dists/trixie/main/binary-amd64/Packages.gz
+45f49301d756da4ce35a2a0f2df6fb977ddc859c30dabff310259a083f7d58d2  ./keys/reaper-debian-repo.asc
+7dc135b64febe59163cd293718cb02e2a2b3ad9ffe7ec01ecf9d9c93ec10e077  ./keys/reaper-debian-repo.gpg
+a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b  ./pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb
