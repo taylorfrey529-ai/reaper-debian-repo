@@ -1,0 +1,142 @@
+name: Build reaperctl Debian package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - packages/reaperctl/BUILD.json
+      - .github/workflows/build-reaperctl.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read build contract
+        id: contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          d=json.loads(Path('packages/reaperctl/BUILD.json').read_text())
+          assert d['schema_version']==1
+          assert d['package']=='reaperctl'
+          assert d['version']=='0.2.0-1'
+          assert d['architecture']=='all'
+          assert d['source_repository']=='taylorfrey529-ai/reaper-golden-master'
+          assert d['source_commit']=='0e657d7f76665a1ea9b61f7426f8c82986d83c43'
+          print('version='+d['version'])
+          print('source_commit='+d['source_commit'])
+          PY
+      - name: Fetch exact Golden Master source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-checkout --filter=blob:none https://github.com/taylorfrey529-ai/reaper-golden-master.git source
+          git -C source fetch --depth=1 origin "${{ steps.contract.outputs.source_commit }}"
+          git -C source checkout --detach "${{ steps.contract.outputs.source_commit }}"
+          test "$(git -C source rev-parse HEAD)" = "${{ steps.contract.outputs.source_commit }}"
+      - name: Assemble deterministic package tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg=stage/reaperctl_0.2.0-1_all
+          rm -rf stage out
+          mkdir -p "$pkg/DEBIAN" "$pkg/usr/lib/reaperctl/bin" "$pkg/usr/lib/reaperctl/scripts" "$pkg/usr/bin" out
+          cat > "$pkg/DEBIAN/control" <<'EOF'
+          Package: reaperctl
+          Version: 0.2.0-1
+          Section: sound
+          Priority: optional
+          Architecture: all
+          Depends: python3, procps, x11-utils
+          Maintainer: REAPER Workspace <reaper-workspace@local.invalid>
+          Description: Deterministic REAPER Golden Master control plane
+           Continuity-locked command-line control plane for the REAPER 7.79 workspace.
+          EOF
+          install -m 0644 source/BASELINE.json "$pkg/usr/lib/reaperctl/BASELINE.json"
+          install -m 0755 source/bin/reaperctl "$pkg/usr/lib/reaperctl/bin/reaperctl"
+          install -m 0755 source/bin/reaperctl-core "$pkg/usr/lib/reaperctl/bin/reaperctl-core"
+          while read -r f; do
+            case "$f" in scripts/*) install -m 0755 "source/$f" "$pkg/usr/lib/reaperctl/$f" ;; esac
+          done < <(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('packages/reaperctl/BUILD.json').read_text())
+          for f in d['source_files']:
+              if f.startswith('scripts/'):
+                  print(f)
+          PY
+          )
+          cat > "$pkg/usr/bin/reaperctl" <<'EOF'
+          #!/bin/sh
+          exec /usr/lib/reaperctl/bin/reaperctl "$@"
+          EOF
+          chmod 0755 "$pkg/usr/bin/reaperctl"
+          find "$pkg" -type d -exec chmod 0755 {} +
+          find "$pkg" -type f ! -path '*/DEBIAN/control' ! -path '*/usr/lib/reaperctl/BASELINE.json' -exec touch -d '@0' {} +
+          touch -d '@0' "$pkg/DEBIAN/control" "$pkg/usr/lib/reaperctl/BASELINE.json"
+          dpkg-deb --root-owner-group --build "$pkg" "out/reaperctl_0.2.0-1_all.deb"
+      - name: Verify package metadata and source closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          deb=out/reaperctl_0.2.0-1_all.deb
+          test "$(dpkg-deb -f "$deb" Package)" = reaperctl
+          test "$(dpkg-deb -f "$deb" Version)" = 0.2.0-1
+          test "$(dpkg-deb -f "$deb" Architecture)" = all
+          rm -rf root
+          mkdir root
+          dpkg-deb -x "$deb" root
+          test -x root/usr/bin/reaperctl
+          test -x root/usr/lib/reaperctl/bin/reaperctl
+          test -x root/usr/lib/reaperctl/bin/reaperctl-core
+          test -f root/usr/lib/reaperctl/BASELINE.json
+          for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
+            test -x "root/usr/lib/reaperctl/scripts/reaper-${cmd}.py" || {
+              case "$cmd" in
+                export-stems) test -x root/usr/lib/reaperctl/scripts/reaper-export-stems.py ;;
+                align-drums) test -x root/usr/lib/reaperctl/scripts/reaper-align-drums.py ;;
+                pan-drums) test -x root/usr/lib/reaperctl/scripts/reaper-pan-drums.py ;;
+                *) false ;;
+              esac
+            }
+          done
+      - name: Exercise packaged command surface
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          cli="$PWD/root/usr/lib/reaperctl/bin/reaperctl"
+          "$cli" health --static --json >/tmp/reaperctl-health.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/reaperctl-health.json'))
+          assert d['ok'] is True
+          PY
+          for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
+            "$cli" "$cmd" --help >/dev/null
+          done
+      - name: Write artifact manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd out
+          sha256sum reaperctl_0.2.0-1_all.deb > SHA256SUMS
+          printf '%s\n' 'source_repository=taylorfrey529-ai/reaper-golden-master' >> BUILD-EVIDENCE.txt
+          printf '%s\n' 'source_commit=0e657d7f76665a1ea9b61f7426f8c82986d83c43' >> BUILD-EVIDENCE.txt
+          printf '%s\n' 'package=reaperctl' >> BUILD-EVIDENCE.txt
+          printf '%s\n' 'version=0.2.0-1' >> BUILD-EVIDENCE.txt
+          printf '%s\n' 'architecture=all' >> BUILD-EVIDENCE.txt
+          sha256sum SHA256SUMS BUILD-EVIDENCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reaperctl-0.2.0-1-all
+          path: out/
+          if-no-files-found: error
+          retention-days: 90
