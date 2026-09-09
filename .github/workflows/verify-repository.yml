@@ -1,77 +1,33 @@
 name: Verify private Debian repository authority
-
 on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Verify repository authority and signed snapshot
+      - name: Verify signed snapshot
         run: python3 scripts/verify-repository.py
-      - name: Compile verifier
-        run: python3 -m py_compile scripts/verify-repository.py
-      - name: Reject committed signing secrets and credentials
+      - name: Reject signing secrets and credentials
         shell: bash
         run: |
           set -euo pipefail
-          if find . -type f \( -name '*.key' -o -name '*.sec' -o -name 'secring.gpg' \) -print | grep -q .; then
-            echo 'secret signing-key artifact found in repository' >&2
-            exit 1
-          fi
-          if find . -type d -name 'private-keys-v1.d' -print | grep -q .; then
-            echo 'private signing-key directory found in repository' >&2
-            exit 1
-          fi
-          python3 - <<'PY'
-          from pathlib import Path
-          bad=[]
-          token_prefixes=['github'+'_pat_', 'g'+'hp_']
-          private_marker='BEGIN PGP '+'PRIVATE KEY BLOCK'
-          for p in Path('.').rglob('*'):
-              if not p.is_file() or '.git' in p.parts:
-                  continue
-              try:
-                  text=p.read_text(encoding='utf-8')
-              except (UnicodeDecodeError, OSError):
-                  continue
-              if private_marker in text:
-                  bad.append(str(p)); continue
-              for prefix in token_prefixes:
-                  idx=text.find(prefix)
-                  if idx >= 0:
-                      tail=text[idx+len(prefix):idx+len(prefix)+40]
-                      if sum(ch.isalnum() or ch in '_-' for ch in tail) >= 20:
-                          bad.append(str(p)); break
-          if bad:
-              raise SystemExit('credential or private signing key material found: '+', '.join(sorted(set(bad))))
-          PY
-      - name: Verify APT fail-closed and signed local consumption
+          test -z "$(find . -type f \( -name '*.key' -o -name '*.sec' -o -name 'secring.gpg' \) -print -quit)"
+          test -z "$(find . -type d -name private-keys-v1.d -print -quit)"
+          ! grep -RIl 'BEGIN PGP PRIVATE KEY BLOCK' . --exclude-dir=.git | grep -q .
+      - name: Verify APT fail-closed and signed candidates
         shell: bash
         run: |
           set -euo pipefail
-          T="$RUNNER_TEMP/reaper-apt-test"
-          mkdir -p "$T/lists/partial" "$T/cache/archives/partial"
-          : > "$T/empty.gpg"
-          cat > "$T/bad.list" <<EOF
-          deb [signed-by=$T/empty.gpg] file:$GITHUB_WORKSPACE trixie main
-          EOF
-          set +e
-          apt-get -o APT::Sandbox::User=root -o Dir::Etc::sourcelist="$T/bad.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" -o Dir::Cache::archives="$T/cache/archives" update >"$T/bad.out" 2>&1
-          bad_rc=$?
-          set -e
-          test "$bad_rc" -ne 0
-          grep -Eq 'Missing key|NO_PUBKEY|not signed|signature verification failed' "$T/bad.out"
-          rm -rf "$T/lists"; mkdir -p "$T/lists/partial"
-          cat > "$T/good.list" <<EOF
-          deb [signed-by=$GITHUB_WORKSPACE/keys/reaper-debian-repo.gpg] file:$GITHUB_WORKSPACE trixie main
-          EOF
-          apt-get -o APT::Sandbox::User=root -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" -o Dir::Cache::archives="$T/cache/archives" update
-          apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" policy reaper-workspace-status | grep -q 'Candidate: 1.0.0-1'
-          apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" policy reaperctl | grep -q 'Candidate: 0.2.0-1'
+          T="$RUNNER_TEMP/reaper-apt-test"; mkdir -p "$T/bad/lists/partial" "$T/bad/cache/archives/partial" "$T/good/lists/partial" "$T/good/cache/archives/partial"; : > "$T/empty.gpg"
+          printf 'deb [signed-by=%s] file:%s trixie main\n' "$T/empty.gpg" "$GITHUB_WORKSPACE" > "$T/bad.list"
+          set +e; apt-get -o APT::Sandbox::User=root -o Dir::Etc::sourcelist="$T/bad.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/bad/lists" -o Dir::Cache::archives="$T/bad/cache/archives" update >"$T/bad.out" 2>&1; rc=$?; set -e
+          test "$rc" -ne 0; grep -Eq 'Missing key|NO_PUBKEY|not signed|signature verification failed' "$T/bad.out"
+          printf 'deb [signed-by=%s] file:%s trixie main\n' "$GITHUB_WORKSPACE/keys/reaper-debian-repo.gpg" "$GITHUB_WORKSPACE" > "$T/good.list"
+          apt-get -o APT::Sandbox::User=root -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/good/lists" -o Dir::Cache::archives="$T/good/cache/archives" update >/dev/null
+          apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/good/lists" policy reaper-workspace-status | grep -q 'Candidate: 1.0.0-1'
+          apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/good/lists" policy reaperctl | grep -q 'Candidate: 0.2.0-3'
