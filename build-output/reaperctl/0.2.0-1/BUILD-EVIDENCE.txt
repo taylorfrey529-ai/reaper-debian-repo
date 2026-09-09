@@ -1,0 +1,5 @@
+source_repository=taylorfrey529-ai/reaper-golden-master
+source_commit=0e657d7f76665a1ea9b61f7426f8c82986d83c43
+package=reaperctl
+version=0.2.0-1
+architecture=all
