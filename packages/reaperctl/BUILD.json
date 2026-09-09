@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "package": "reaperctl",
+  "version": "0.2.0-1",
+  "architecture": "all",
+  "source_repository": "taylorfrey529-ai/reaper-golden-master",
+  "source_commit": "0e657d7f76665a1ea9b61f7426f8c82986d83c43",
+  "source_files": [
+    "BASELINE.json",
+    "bin/reaperctl",
+    "bin/reaperctl-core",
+    "scripts/reaper-render.py",
+    "scripts/reaper-export-stems.py",
+    "scripts/reaper-align-drums.py",
+    "scripts/reaper-pan-drums.py",
+    "scripts/reaper-screenshot.py",
+    "scripts/reaper-snapshot.py",
+    "scripts/reaper-backup.py",
+    "scripts/reaper-restore.py",
+    "scripts/reaper-mutate.py",
+    "scripts/reaper-rollback.py"
+  ],
+  "install_root": "/usr/lib/reaperctl",
+  "command_path": "/usr/bin/reaperctl",
+  "snapshot_target": "2026-09-09.2",
+  "security": {
+    "network_listener_added": false,
+    "service_added": false,
+    "privilege_change": false,
+    "reaper_binary_change": false,
+    "golden_master_change": false
+  }
+}
