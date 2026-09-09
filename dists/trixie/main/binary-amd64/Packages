@@ -13,3 +13,18 @@ Priority: optional
 Description: status probe for the REAPER 7.79 production workspace
  Reports canonical workspace, REAPER, X11, and Virtual Apollo runtime state.
 
+Package: reaperctl
+Version: 0.2.0-1
+Architecture: all
+Maintainer: REAPER Workspace <reaper-workspace@local.invalid>
+Depends: python3, procps, x11-utils
+Filename: pool/main/r/reaperctl/reaperctl_0.2.0-1_all.deb
+Size: 30414
+MD5sum: e7e2cc91e045f11642bfb4798dc2fc9c
+SHA1: 10da189543947d4a9fd23eca1a76f20e6d3d7402
+SHA256: 5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9
+Section: sound
+Priority: optional
+Description: Deterministic REAPER Golden Master control plane
+ Continuity-locked command-line control plane for the REAPER 7.79 workspace.
+
