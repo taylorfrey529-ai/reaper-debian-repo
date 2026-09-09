@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "package": "reaperctl",
-  "version": "0.2.0-2",
+  "version": "0.2.0-3",
   "architecture": "all",
   "source_repository": "taylorfrey529-ai/reaper-golden-master",
   "source_commit": "0e657d7f76665a1ea9b61f7426f8c82986d83c43",
@@ -25,12 +25,27 @@
   "wrapper_environment": {
     "PYTHONDONTWRITEBYTECODE": "1"
   },
-  "rollback_requirement": "command execution must not create unowned files under /usr/lib/reaperctl",
-  "supersedes_rejected_package": {
-    "version": "0.2.0-1",
-    "snapshot": "2026-09-09.2",
-    "reason": "runtime Python bytecode cache files survived apt purge and caused the exact rollback gate to fail"
+  "reproducible_packaging": {
+    "source_date_epoch": 1,
+    "compression": "gzip",
+    "compression_level": 9,
+    "normalize_all_tree_mtimes": true,
+    "expected_deb_sha256": "edc1e704dcf0b0d3f9a95173909176897397161b121dc842eb40bb7409c8b4fc",
+    "expected_deb_bytes": 37978
   },
+  "rollback_requirement": "command execution must not create unowned files under /usr/lib/reaperctl",
+  "supersedes_unadmitted_revisions": [
+    {
+      "version": "0.2.0-1",
+      "snapshot": "2026-09-09.2",
+      "reason": "runtime Python bytecode cache files survived apt purge and caused the exact rollback gate to fail"
+    },
+    {
+      "version": "0.2.0-2",
+      "snapshot": null,
+      "reason": "purge-clean behavior passed, but zstd/dpkg encoding did not reproduce identical .deb bytes across CI and the Debian 13 workspace"
+    }
+  ],
   "snapshot_target": "2026-09-09.3",
   "security": {
     "network_listener_added": false,
