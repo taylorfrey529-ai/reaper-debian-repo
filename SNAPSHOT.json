@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "2026-09-09.1",
+  "repository": "taylorfrey529-ai/reaper-debian-repo",
+  "suite": "trixie",
+  "component": "main",
+  "architectures": ["amd64", "all"],
+  "signing_key_fingerprint": "EAE567EB437C007F46A58BDCA76356FF985B3F3B",
+  "public_key_sha256": "7dc135b64febe59163cd293718cb02e2a2b3ad9ffe7ec01ecf9d9c93ec10e077",
+  "release_sha256": "9429d2c029281eff2b1476622cb2dbcbe557d678f5840f808322b7de5428087f",
+  "inrelease_sha256": "2794de8367adeebdce3a4633c8043bbfdf2ced1307dfbd7bc4460ac4035ed2f1",
+  "release_gpg_sha256": "17dced85307556992f2c078c13109f3a5626b943f4fbf997e6a32b27a11ef1d7",
+  "packages_sha256": "0c733f18284a598b591ee941193371a62b3fedbf741ff7a06f62908d728d969f",
+  "package": {
+    "name": "reaper-workspace-status",
+    "version": "1.0.0-1",
+    "architecture": "all",
+    "deb_path": "pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb",
+    "deb_sha256": "a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b",
+    "source_repository": "taylorfrey529-ai/reaper-golden-master",
+    "source_commit": "8568d96ad01e7f320352b4830d242ba1397296f4",
+    "source_path": "os/usr-local/bin/reaper-workspace-status",
+    "source_sha256": "765bac01283962461cded9984a1bb3147df908a6e1d3302579e003153af791ed"
+  },
+  "verification": {
+    "gpgv_inrelease": "PASS",
+    "gpgv_release_gpg": "PASS",
+    "apt_missing_key_rejected": true,
+    "apt_missing_key_exit_code": 100,
+    "apt_signed_by_update": "PASS",
+    "apt_candidate_version": "1.0.0-1",
+    "apt_download_hash_verified": true
+  },
+  "consumer_trust_root_installed": false,
+  "consumer_live_package_installed": false,
+  "pending_gate": "consumer-trust-root-candidate-approval-and-live-install"
+}
