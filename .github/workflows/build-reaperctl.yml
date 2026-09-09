@@ -26,10 +26,12 @@ jobs:
           d=json.loads(Path('packages/reaperctl/BUILD.json').read_text())
           assert d['schema_version']==1
           assert d['package']=='reaperctl'
-          assert d['version']=='0.2.0-1'
+          assert d['version']=='0.2.0-2'
           assert d['architecture']=='all'
           assert d['source_repository']=='taylorfrey529-ai/reaper-golden-master'
           assert d['source_commit']=='0e657d7f76665a1ea9b61f7426f8c82986d83c43'
+          assert d['wrapper_environment']=={'PYTHONDONTWRITEBYTECODE':'1'}
+          assert d['snapshot_target']=='2026-09-09.3'
           print('version='+d['version'])
           print('source_commit='+d['source_commit'])
           PY
@@ -45,12 +47,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pkg=stage/reaperctl_0.2.0-1_all
-          rm -rf stage out
+          version='${{ steps.contract.outputs.version }}'
+          pkg="stage/reaperctl_${version}_all"
+          deb="out/reaperctl_${version}_all.deb"
+          rm -rf stage out root
           mkdir -p "$pkg/DEBIAN" "$pkg/usr/lib/reaperctl/bin" "$pkg/usr/lib/reaperctl/scripts" "$pkg/usr/bin" out
-          cat > "$pkg/DEBIAN/control" <<'EOF'
+          cat > "$pkg/DEBIAN/control" <<EOF
           Package: reaperctl
-          Version: 0.2.0-1
+          Version: $version
           Section: sound
           Priority: optional
           Architecture: all
@@ -75,70 +79,86 @@ jobs:
           )
           cat > "$pkg/usr/bin/reaperctl" <<'EOF'
           #!/bin/sh
+          export PYTHONDONTWRITEBYTECODE=1
           exec /usr/lib/reaperctl/bin/reaperctl "$@"
           EOF
           chmod 0755 "$pkg/usr/bin/reaperctl"
           find "$pkg" -type d -exec chmod 0755 {} +
           find "$pkg" -type f -exec touch -d '@0' {} +
-          dpkg-deb --root-owner-group --build "$pkg" "out/reaperctl_0.2.0-1_all.deb"
+          dpkg-deb --root-owner-group --build "$pkg" "$deb"
       - name: Verify package metadata and source closure
         shell: bash
         run: |
           set -euo pipefail
-          deb=out/reaperctl_0.2.0-1_all.deb
+          version='${{ steps.contract.outputs.version }}'
+          deb="out/reaperctl_${version}_all.deb"
           test "$(dpkg-deb -f "$deb" Package)" = reaperctl
-          test "$(dpkg-deb -f "$deb" Version)" = 0.2.0-1
+          test "$(dpkg-deb -f "$deb" Version)" = "$version"
           test "$(dpkg-deb -f "$deb" Architecture)" = all
-          rm -rf root
           mkdir root
           dpkg-deb -x "$deb" root
           test -x root/usr/bin/reaperctl
+          grep -Fxq 'export PYTHONDONTWRITEBYTECODE=1' root/usr/bin/reaperctl
           test -x root/usr/lib/reaperctl/bin/reaperctl
           test -x root/usr/lib/reaperctl/bin/reaperctl-core
           test -f root/usr/lib/reaperctl/BASELINE.json
-          for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
-            test -x "root/usr/lib/reaperctl/scripts/reaper-${cmd}.py" || {
-              case "$cmd" in
-                export-stems) test -x root/usr/lib/reaperctl/scripts/reaper-export-stems.py ;;
-                align-drums) test -x root/usr/lib/reaperctl/scripts/reaper-align-drums.py ;;
-                pan-drums) test -x root/usr/lib/reaperctl/scripts/reaper-pan-drums.py ;;
-                *) false ;;
-              esac
-            }
+          for f in reaper-render.py reaper-export-stems.py reaper-align-drums.py reaper-pan-drums.py reaper-screenshot.py reaper-snapshot.py reaper-backup.py reaper-restore.py reaper-mutate.py reaper-rollback.py; do
+            test -x "root/usr/lib/reaperctl/scripts/$f"
           done
       - name: Exercise packaged command surface
         shell: bash
         run: |
           set -euo pipefail
-          export PYTHONDONTWRITEBYTECODE=1
           cli="$PWD/root/usr/lib/reaperctl/bin/reaperctl"
-          "$cli" health --static --json >/tmp/reaperctl-health.json
+          PYTHONDONTWRITEBYTECODE=1 "$cli" health --static --json >/tmp/reaperctl-health.json
           python3 - <<'PY'
           import json
           d=json.load(open('/tmp/reaperctl-health.json'))
           assert d['ok'] is True
           PY
           for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
-            "$cli" "$cmd" --help >/dev/null
+            PYTHONDONTWRITEBYTECODE=1 "$cli" "$cmd" --help >/dev/null
           done
+          test -z "$(find root/usr/lib/reaperctl -type d -name __pycache__ -print -quit)"
+          test -z "$(find root/usr/lib/reaperctl -type f -name '*.pyc' -print -quit)"
+      - name: Prove installed commands leave purge-clean package tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          version='${{ steps.contract.outputs.version }}'
+          deb="$PWD/out/reaperctl_${version}_all.deb"
+          dpkg-query -W python3 procps x11-utils >/dev/null
+          sudo dpkg -i "$deb"
+          reaperctl health --static --json >/tmp/reaperctl-installed-health.json
+          for cmd in render export-stems align-drums pan-drums screenshot snapshot backup restore mutate rollback; do
+            reaperctl "$cmd" --help >/dev/null
+          done
+          test -z "$(sudo find /usr/lib/reaperctl -type d -name __pycache__ -print -quit)"
+          test -z "$(sudo find /usr/lib/reaperctl -type f -name '*.pyc' -print -quit)"
+          sudo dpkg -P reaperctl
+          test ! -e /usr/bin/reaperctl
+          test ! -e /usr/lib/reaperctl
       - name: Write build evidence
         shell: bash
         run: |
           set -euo pipefail
+          version='${{ steps.contract.outputs.version }}'
           cd out
-          sha256sum reaperctl_0.2.0-1_all.deb > SHA256SUMS
-          printf '%s\n' 'source_repository=taylorfrey529-ai/reaper-golden-master' >> BUILD-EVIDENCE.txt
+          sha256sum "reaperctl_${version}_all.deb" > SHA256SUMS
+          printf '%s\n' 'source_repository=taylorfrey529-ai/reaper-golden-master' > BUILD-EVIDENCE.txt
           printf '%s\n' 'source_commit=0e657d7f76665a1ea9b61f7426f8c82986d83c43' >> BUILD-EVIDENCE.txt
           printf '%s\n' 'package=reaperctl' >> BUILD-EVIDENCE.txt
-          printf '%s\n' 'version=0.2.0-1' >> BUILD-EVIDENCE.txt
+          printf 'version=%s\n' "$version" >> BUILD-EVIDENCE.txt
           printf '%s\n' 'architecture=all' >> BUILD-EVIDENCE.txt
+          printf '%s\n' 'purge_clean_after_command_execution=true' >> BUILD-EVIDENCE.txt
           cat SHA256SUMS
           sha256sum SHA256SUMS BUILD-EVIDENCE.txt
       - name: Publish verified bytes to immutable private build branch
         shell: bash
         run: |
           set -euo pipefail
-          branch=build/reaperctl-0.2.0-1
+          version='${{ steps.contract.outputs.version }}'
+          branch="build/reaperctl-$version"
           if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
             echo "build branch already exists; refusing replacement: $branch" >&2
             exit 7
@@ -146,10 +166,10 @@ jobs:
           git config user.name reaper-debian-builder
           git config user.email reaper-debian-builder@local.invalid
           git switch -c "$branch"
-          mkdir -p build-output/reaperctl/0.2.0-1
-          cp out/reaperctl_0.2.0-1_all.deb out/SHA256SUMS out/BUILD-EVIDENCE.txt build-output/reaperctl/0.2.0-1/
-          git add build-output/reaperctl/0.2.0-1
-          git commit -m 'Publish verified reaperctl 0.2.0-1 build bytes'
+          mkdir -p "build-output/reaperctl/$version"
+          cp "out/reaperctl_${version}_all.deb" out/SHA256SUMS out/BUILD-EVIDENCE.txt "build-output/reaperctl/$version/"
+          git add "build-output/reaperctl/$version"
+          git commit -m "Publish verified reaperctl $version build bytes"
           git push origin "HEAD:refs/heads/$branch"
           echo "published_branch=$branch"
           echo "published_commit=$(git rev-parse HEAD)"
