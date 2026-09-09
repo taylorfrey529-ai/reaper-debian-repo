@@ -1,9 +1,10 @@
-43f8e31c8ea2d99d38ffb70c0d82a115c70c38ce671fcfe882634f2c7e3880cc  ./SNAPSHOT.json
-2794de8367adeebdce3a4633c8043bbfdf2ced1307dfbd7bc4460ac4035ed2f1  ./dists/trixie/InRelease
-9429d2c029281eff2b1476622cb2dbcbe557d678f5840f808322b7de5428087f  ./dists/trixie/Release
-17dced85307556992f2c078c13109f3a5626b943f4fbf997e6a32b27a11ef1d7  ./dists/trixie/Release.gpg
-0c733f18284a598b591ee941193371a62b3fedbf741ff7a06f62908d728d969f  ./dists/trixie/main/binary-amd64/Packages
-71ac28cc51e95dfc8bf15fadfb0c027fcf9c7ac94d181b2db680f6fe875064db  ./dists/trixie/main/binary-amd64/Packages.gz
+9dec7df11dbcc60ab57d52df9504cf26b2836c5e5f63e082f8c35313534aa868  ./SNAPSHOT.json
+207b398e4f7f7b86e02af946b6cbed32e75c3f739e657163ab68a70a1c1a5840  ./dists/trixie/InRelease
+7cf1dca3e4f20cad3568abc910b7c84b58d57b3b46be3d8fd44d1e972f879a24  ./dists/trixie/Release
+b43d2aea665666775bf3e6a14480f3ffb69c6ebf986de99ce0365ea1220b7536  ./dists/trixie/Release.gpg
+77e33d6036e37f4b5319210bc59819a3662cc1c9f214c868f8d36a6051839428  ./dists/trixie/main/binary-amd64/Packages
+395bbc4811232e45784fca40fe1117723aaf60299538617cc0d2a49ee4df5af1  ./dists/trixie/main/binary-amd64/Packages.gz
 45f49301d756da4ce35a2a0f2df6fb977ddc859c30dabff310259a083f7d58d2  ./keys/reaper-debian-repo.asc
 7dc135b64febe59163cd293718cb02e2a2b3ad9ffe7ec01ecf9d9c93ec10e077  ./keys/reaper-debian-repo.gpg
 a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b  ./pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb
+5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9  ./pool/main/r/reaperctl/reaperctl_0.2.0-1_all.deb
