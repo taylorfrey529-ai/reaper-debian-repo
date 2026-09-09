@@ -1,0 +1,15 @@
+Package: reaper-workspace-status
+Version: 1.0.0-1
+Architecture: all
+Maintainer: REAPER Debian Repository <reaper-debian-repo@local.invalid>
+Depends: python3
+Filename: pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb
+Size: 2000
+MD5sum: 598d9c011007ee1ec11bec88b2bbce22
+SHA1: 105097689435bd1fd63ce2e97b94255763a9c640
+SHA256: a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b
+Section: sound
+Priority: optional
+Description: status probe for the REAPER 7.79 production workspace
+ Reports canonical workspace, REAPER, X11, and Virtual Apollo runtime state.
+
