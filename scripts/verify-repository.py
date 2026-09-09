@@ -107,7 +107,10 @@ def main() -> int:
         run_ok("gpgv", "--keyring", str(pub), str(MANIFEST_SIG), str(MANIFEST))
         run_ok("gpgv", "--keyring", str(pub), str(ROOT / "dists/trixie/InRelease"))
         run_ok("gpgv", "--keyring", str(pub), str(ROOT / "dists/trixie/Release.gpg"), str(ROOT / "dists/trixie/Release"))
-        meta = subprocess.check_output(["dpkg-deb", "-f", str(deb), "Package", "Version", "Architecture"], text=True).splitlines()
+        meta = [
+            subprocess.check_output(["dpkg-deb", "-f", str(deb), field], text=True).strip()
+            for field in ("Package", "Version", "Architecture")
+        ]
         require(meta == [pkg["name"], pkg["version"], pkg["architecture"]], "package metadata drift")
     except (OSError, KeyError, json.JSONDecodeError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"repository verification failed: {exc}", file=sys.stderr)
