@@ -74,3 +74,4 @@ jobs:
           EOF
           apt-get -o APT::Sandbox::User=root -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" -o Dir::Cache::archives="$T/cache/archives" update
           apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" policy reaper-workspace-status | grep -q 'Candidate: 1.0.0-1'
+          apt-cache -o Dir::Etc::sourcelist="$T/good.list" -o Dir::Etc::sourceparts=- -o Dir::State::lists="$T/lists" policy reaperctl | grep -q 'Candidate: 0.2.0-1'
