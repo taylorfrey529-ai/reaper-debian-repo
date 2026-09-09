@@ -6,24 +6,24 @@ Label: REAPER Debian Repository
 Suite: trixie
 Codename: trixie
 Version: 13
-Date: Wed, 09 Sep 2026 00:55:00 UTC
+Date: Wed, 09 Sep 2026 01:30:00 UTC
 Architectures: amd64 all
 Components: main
 Description: Private signed packages for the REAPER 7.79 production workspace
 SHA256:
- 77e33d6036e37f4b5319210bc59819a3662cc1c9f214c868f8d36a6051839428 1151 main/binary-amd64/Packages
- 395bbc4811232e45784fca40fe1117723aaf60299538617cc0d2a49ee4df5af1 619 main/binary-amd64/Packages.gz
+ 253a4aff8a41d36bccf482e0a32751d51ff2367809f3e3859cc00398931a1995 1151 main/binary-amd64/Packages
+ f4440bac4145aca4636a5b43cbc4f990aa02ded3315ed0adcc64cf96db1ad8f1 623 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCAAdFiEE6uVn60N8AH9GpYvcp2NW/5hbPzsFAmqgsJsACgkQp2NW/5hb
-Pzt/swv+Ld1d3xoSOZmR+pNQenlWuWUxbpRVCw06+z8d7iCmOc1PMeIZp8Kah/C8
-5+UuMYbrc7JxUodpc/LNlKh0tytp8UOSdTN0eRseRcvUGWG72q+wzyd5yb+HtcWJ
-ylHWp5V/mLNgJbNapdxxbGLVewA5nJts5histDe6GHwhMl2JXaPknefk0wqOao58
-b2dd8qd6GSnF/1yYnGs4lUdDnBWg99tyQNB0ox3FyEiFeqclEnTaDUMQ+m21qzoO
-W7AwWmkMEBs/TF+vrg8YADs0rWglEivecgV9iWAzx7GAw3TpubbE6YAzdHGBBOlY
-qGchEuu3QwdVAIynpZomdYAFHNogC6v+fACZ6X/pPId+8VSsXV8/+JSjV3Q/LDaI
-2tfg07OSs2J72aXTV4PT+zpwnb3O/sSYUx9JiB1rXnGmkA0vGBXrVnqNKyDQd5EY
-kiTa8Hya4/mUVZCRhvNV7ueiDrw4c4C6B8C4E4jHlU2wIqJY7sU1btnTHxXaezyV
-iFnNmKjL
-=gUvR
+iQGzBAEBCAAdFiEE6uVn60N8AH9GpYvcp2NW/5hbPzsFAmqgtrsACgkQp2NW/5hb
+PztdFQv8Ci/I1xOX5P7Uw3NQg7trLzndoBDDMpA5P5P7oEQ4X9JhtwIG3uLiqxLv
+8iR75joUr/sAZoKI7/5RTIaqGF556LDVKLSpay152HryniT0GRjPeVKsVCu9wK/m
+hmCojDpcbVCIM6mqgftm0amcA1yLxhM/+NMcvtMKjhUxql9qWnOi6ccKDl3iFjnh
+7/74nkHzdZ6WyyN/sYjo29yUrsPKTISHsMvw2orK1EhT4no0qk9oF0K4JGXFR59Q
+84+Z509N6QUNdEsRTiB/aNR10P8RGmJyARXQuRRseodFiFnqU5/cAwxoSzODWn/o
+9ru3q4B8h5z+Rvsien0z8SqMjYnDM9uaTqcIxia6d77BXpNrk3UToOXUE/72x31K
+1jUvLtUEbm+An6JqyyUQw+lUPx3UCDcdr3DH8MyqhAHlRovY8KecGVhFT9TaR8tv
+rj1H7bzgpQGj73dRs+U1FQoDl7mJ4zFMBvM22ulOu5gp6XcNfIz/DZ9E4MdYl7ha
+TUSatl9z
+=X/jk
 -----END PGP SIGNATURE-----

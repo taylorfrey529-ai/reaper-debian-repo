@@ -1,67 +1,26 @@
 {
   "schema_version": 1,
-  "snapshot_id": "2026-09-09.2",
+  "snapshot_id": "2026-09-09.3",
   "repository": "taylorfrey529-ai/reaper-debian-repo",
   "suite": "trixie",
   "component": "main",
-  "architectures": [
-    "amd64",
-    "all"
-  ],
+  "architectures": ["amd64", "all"],
   "signing_key_fingerprint": "EAE567EB437C007F46A58BDCA76356FF985B3F3B",
   "public_key_sha256": "7dc135b64febe59163cd293718cb02e2a2b3ad9ffe7ec01ecf9d9c93ec10e077",
-  "release_sha256": "7cf1dca3e4f20cad3568abc910b7c84b58d57b3b46be3d8fd44d1e972f879a24",
-  "inrelease_sha256": "207b398e4f7f7b86e02af946b6cbed32e75c3f739e657163ab68a70a1c1a5840",
-  "release_gpg_sha256": "b43d2aea665666775bf3e6a14480f3ffb69c6ebf986de99ce0365ea1220b7536",
-  "packages_sha256": "77e33d6036e37f4b5319210bc59819a3662cc1c9f214c868f8d36a6051839428",
-  "packages_gz_sha256": "395bbc4811232e45784fca40fe1117723aaf60299538617cc0d2a49ee4df5af1",
+  "release_sha256": "287b4ada4d61fa36ff43261696450f947d89d8154ec31e5ab834aa18bd71eaec",
+  "inrelease_sha256": "3a3a44a18d9ec7e8ac53bb191d6c2c20436b08f229f716333d2ce49f5b3d399e",
+  "release_gpg_sha256": "39d83461019fec7334fcf452c56732ebf3c954aea1dc0e8592a24289ee0f5457",
+  "packages_sha256": "253a4aff8a41d36bccf482e0a32751d51ff2367809f3e3859cc00398931a1995",
+  "packages_gz_sha256": "f4440bac4145aca4636a5b43cbc4f990aa02ded3315ed0adcc64cf96db1ad8f1",
   "packages": [
-    {
-      "name": "reaper-workspace-status",
-      "version": "1.0.0-1",
-      "architecture": "all",
-      "deb_path": "pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb",
-      "deb_sha256": "a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b",
-      "source_repository": "taylorfrey529-ai/reaper-golden-master",
-      "source_commit": "8568d96ad01e7f320352b4830d242ba1397296f4",
-      "source_path": "os/usr-local/bin/reaper-workspace-status",
-      "source_sha256": "765bac01283962461cded9984a1bb3147df908a6e1d3302579e003153af791ed"
-    },
-    {
-      "name": "reaperctl",
-      "version": "0.2.0-1",
-      "architecture": "all",
-      "deb_path": "pool/main/r/reaperctl/reaperctl_0.2.0-1_all.deb",
-      "deb_sha256": "5fe9b91748c600e85623d8341a8ad619e62f7f80c5c4bfce40d3ac39e71361d9",
-      "source_repository": "taylorfrey529-ai/reaper-golden-master",
-      "source_commit": "0e657d7f76665a1ea9b61f7426f8c82986d83c43",
-      "build_branch": "build/reaperctl-0.2.0-1",
-      "build_commit": "466bef73a53f89e08fa8d07d9f166203d101c62f",
-      "build_run_id": "34296813002"
-    }
+    {"name":"reaper-workspace-status","version":"1.0.0-1","architecture":"all","deb_path":"pool/main/r/reaper-workspace-status/reaper-workspace-status_1.0.0-1_all.deb","deb_sha256":"a2f5fa8679720368b30377d10a541f8dd95cddfa9d8e5b39e6b433f0e346fe8b","source_repository":"taylorfrey529-ai/reaper-golden-master","source_commit":"8568d96ad01e7f320352b4830d242ba1397296f4","source_path":"os/usr-local/bin/reaper-workspace-status","source_sha256":"765bac01283962461cded9984a1bb3147df908a6e1d3302579e003153af791ed"},
+    {"name":"reaperctl","version":"0.2.0-3","architecture":"all","deb_path":"pool/main/r/reaperctl/reaperctl_0.2.0-3_all.deb","deb_sha256":"edc1e704dcf0b0d3f9a95173909176897397161b121dc842eb40bb7409c8b4fc","deb_bytes":37978,"source_repository":"taylorfrey529-ai/reaper-golden-master","source_commit":"0e657d7f76665a1ea9b61f7426f8c82986d83c43","build_branch":"build/reaperctl-0.2.0-3","build_commit":"b5843ebc8f95d4a24f86b98c02e6b6009abcf9e4","build_run_id":"34299004204","cross_toolchain_reproducible":true,"purge_clean_after_command_execution":true}
   ],
-  "verification": {
-    "local_package_qa": "PASS",
-    "transport_chunk_blob_verification": "PASS",
-    "transport_reconstructed_sha256_verified": true,
-    "build_run_id": "34296813002",
-    "build_run_conclusion": "success",
-    "gpgv_inrelease": "PASS",
-    "gpgv_release_gpg": "PASS",
-    "gpgv_snapshot_manifest": "PASS",
-    "snapshot_member_hashes": "PASS",
-    "apt_missing_key_rejected": true,
-    "apt_missing_key_exit_code": 100,
-    "apt_missing_key_log_sha256": "97238a0a117845a8158a743fee29ec05a2b86bc43cdf70d5fe8b2400217de20b",
-    "apt_signed_by_update": "PASS",
-    "apt_signed_update_log_sha256": "77e7f7eb48f807b403df7dc69d75adf0f0de6870b53d45f1181cbb922ed73ca4",
-    "apt_policy_sha256": "ee553df59fc7e919b115e30820c85874ec6d349fa4b1598b90cc1c27e855849a",
-    "apt_reaper_workspace_status_candidate": "1.0.0-1",
-    "apt_reaperctl_candidate": "0.2.0-1"
-  },
+  "rejected_history": [
+    {"snapshot_id":"2026-09-09.2","package":"reaperctl=0.2.0-1","status":"rejected","reason":"runtime Python bytecode cache files survived apt purge and exact rollback refused"},
+    {"snapshot_id":null,"package":"reaperctl=0.2.0-2","status":"not-admitted","reason":"purge-clean but zstd/dpkg .deb bytes were not reproducible across Ubuntu CI and Debian 13"}
+  ],
   "consumer_trust_root_installed": true,
-  "consumer_live_packages": [
-    "reaper-workspace-status=1.0.0-1"
-  ],
-  "pending_gate": "publish-and-bind-snapshot-2026-09-09.2"
+  "consumer_live_packages": ["reaper-workspace-status=1.0.0-1"],
+  "pending_gate": "publish-bind-install-reaperctl-0.2.0-3"
 }
